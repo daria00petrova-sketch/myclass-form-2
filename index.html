@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Запись — MoyKlass</title>
+  <style>
+    html,body{height:100%;margin:0;font-family:Arial,Helvetica,sans-serif;background:linear-gradient(135deg,#f8f1ff 0%,#fff 60%);}
+    .wrap{min-height:100%;display:flex;align-items:center;justify-content:center;padding:40px 20px;box-sizing:border-box;}
+    .card{width:100%;max-width:720px;background:#ffffff;border-radius:12px;box-shadow:0 10px 30px rgba(0,0,0,0.08);padding:36px;text-align:center;}
+    h1{margin:0 0 10px;font-size:22px;color:#222;}
+    p.lead{margin:0 0 20px;color:#555;}
+    #openMoyklassBtn{
+      display:inline-block;padding:14px 26px;border-radius:8px;border:0;background:#7a3fff;color:#fff;font-weight:600;font-size:16px;cursor:pointer;
+      box-shadow:0 6px 18px rgba(122,63,255,0.18);
+    }
+    #openMoyklassBtn[disabled]{opacity:0.5;cursor:not-allowed;}
+    #fallback{margin-top:14px;color:#b33;}
+    footer{margin-top:18px;color:#888;font-size:13px;}
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="card">
+      <h1>Записаться на занятие</h1>
+      <p class="lead">Нажми кнопку — откроется форма записи.</p>
+
+      <!-- контейнер виджета (как дал CRM) -->
+      <div id="SiteWidgetMoyklass122664" style="display:none;"></div>
+
+      <!-- Кнопка для пользователя -->
+      <button id="openMoyklassBtn" disabled>Записаться</button>
+
+      <div id="fallback" aria-live="polite"></div>
+
+      <footer>Если форма не открывается — можно открыть её в новой вкладке или написать в поддержку CRM.</footer>
+    </div>
+  </div>
+
+  <!-- скрипт CRM (как дал MoyKlass) -->
+  <script src="https://app.moyklass.com/api/site/widget/?id=015sfMsAbrqsD1Xa9QkZNxxIKB6etaQyOCkj"
+          type="text/javascript" charset="UTF-8"></script>
+
+  <script>
+    (function(){
+      var widgetId = '015sfMsAbrqsD1Xa9QkZNxxIKB6etaQyOCkj';
+      var btn = document.getElementById('openMoyklassBtn');
+      var fallback = document.getElementById('fallback');
+      var attempts = 0, maxAttempts = 60; // ~60 * 300ms = 18s max ожидание
+      function enableWhenReady(){
+        try {
+          if (window.WdgMoyklass && WdgMoyklass[widgetId] && typeof WdgMoyklass[widgetId].loadLeadFormByModal === 'function') {
+            btn.disabled = false;
+            btn.addEventListener('click', function(){
+              try {
+                WdgMoyklass[widgetId].loadLeadFormByModal();
+              } catch(e) {
+                fallback.innerHTML = 'Не удалось открыть форму. Обнови страницу или открой ссылку в новой вкладке.';
+                console.error(e);
+              }
+            });
+            fallback.innerHTML = '';
+            return;
+          }
+        } catch(err){
+          console.error(err);
+        }
+        attempts++;
+        if (attempts < maxAttempts) {
+          setTimeout(enableWhenReady, 300);
+        } else {
+          // fallback: подсказка пользователю и совет админке
+          btn.disabled = true;
+          fallback.innerHTML = 'Форма не загрузилась. Возможные причины: виджет блокируется в iframe (X-Frame-Options/CSP) или виджет инициализируется дольше. ' +
+            'Свяжитесь с поддержкой MoyKlass и попросите прямую ссылку на страницу формы (direct form URL) или настройку встраивания.';
+        }
+      }
+      enableWhenReady();
+    })();
+  </script>
+</body>
+</html>
